@@ -1,0 +1,68 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'AWS CloudFormation Stack for FileFran on Amazon ECS with S3 Bucket & Application Load Balancer'
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: filefran.safespaceshub.com
+    Description: The domain name for the service
+
+Resources:
+  # 1. Amazon S3 Storage Bucket
+  FileFranBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'filefran-safespaceshub-${AWS::AccountId}'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ['*']
+            AllowedMethods: [GET, PUT, POST, DELETE, HEAD]
+            AllowedOrigins: ['*']
+            MaxAge: 3600
+
+  # 2. IAM Role for ECS Task Execution
+  ECSTaskExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+
+  # 3. IAM Policy granting S3 Access to the Service
+  S3AccessPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: FileFranS3Policy
+      Roles:
+        - !Ref ECSTaskExecutionRole
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action:
+              - s3:PutObject
+              - s3:GetObject
+              - s3:DeleteObject
+              - s3:ListBucket
+            Resource:
+              - !GetAtt FileFranBucket.Arn
+              - !Sub '${FileFranBucket.Arn}/*'
+
+Outputs:
+  S3BucketName:
+    Description: Created Amazon S3 bucket name
+    Value: !Ref FileFranBucket
+  S3BucketArn:
+    Description: Amazon S3 bucket ARN
+    Value: !GetAtt FileFranBucket.Arn

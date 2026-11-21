@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Developer Documentation | FileFran Asset & Delivery Infrastructure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --bg-page: #ffffff;
+      --bg-subtle: #fafafa;
+      --fg-title: #09090b;
+      --fg-body: #52525b;
+      --fg-muted: #71717a;
+      --border-hairline: #e4e4e7;
+      --accent-pill: #09090b;
+      --accent-pill-fg: #ffffff;
+      --hover-bg: #f4f4f5;
+      --card-bg: #ffffff;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; overflow-x: hidden; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--fg-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 50;
+      width: 100%;
+    }
+
+    .nav-container {
+      max-width: 1200px; margin: 0 auto; padding: 0.85rem 1.25rem;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 0.65rem;
+      text-decoration: none; color: var(--fg-title); font-weight: 700; font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .nav-actions {
+      display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+    }
+
+    .btn {
+      font-family: var(--font-sans); font-size: 0.85rem; font-weight: 500;
+      padding: 0.5rem 0.9rem; border-radius: var(--radius-sm); cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      white-space: nowrap; touch-action: manipulation;
+    }
+    .btn-primary { background: var(--accent-pill); color: #fff; border: 1px solid var(--accent-pill); }
+    .btn-outline { background: transparent; color: var(--fg-title); border: 1px solid var(--border-hairline); }
+
+    .doc-layout {
+      max-width: 1200px; margin: 1.5rem auto; padding: 0 1.25rem;
+      display: grid; grid-template-columns: 240px 1fr; gap: 2.5rem;
+      width: 100%;
+    }
+
+    .sidebar {
+      position: sticky; top: 5rem; height: calc(100vh - 6rem); overflow-y: auto;
+    }
+
+    .sidebar h4 {
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--fg-muted); margin-bottom: 0.75rem;
+    }
+
+    .sidebar ul { list-style: none; margin-bottom: 1.5rem; }
+    .sidebar li { margin-bottom: 0.4rem; }
+    .sidebar a {
+      text-decoration: none; color: var(--fg-body); font-size: 0.875rem; transition: color 0.15s;
+    }
+    .sidebar a:hover { color: var(--fg-title); font-weight: 600; }
+
+    .content {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .content section { margin-bottom: 3rem; }
+    h1 { font-size: 2rem; color: var(--fg-title); margin-bottom: 0.75rem; letter-spacing: -0.03em; word-break: break-word; }
+    h2 { font-size: 1.4rem; color: var(--fg-title); margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-hairline); padding-bottom: 0.5rem; word-break: break-word; }
+    h3 { font-size: 1.1rem; color: var(--fg-title); margin: 1.25rem 0 0.5rem 0; word-break: break-word; }
+
+    p { margin-bottom: 1rem; word-break: break-word; }
+
+    pre {
+      background: #18181b; color: #fafafa; padding: 0.9rem;
+      border-radius: var(--radius-sm); overflow-x: auto; font-family: var(--font-mono);
+      font-size: 0.825rem; margin: 0.75rem 0 1.25rem 0; line-height: 1.45;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+
+    code {
+      font-family: var(--font-mono); font-size: 0.825rem;
+      background: var(--hover-bg); padding: 0.15rem 0.4rem; border-radius: 4px;
+      border: 1px solid var(--border-hairline);
+      word-break: break-word;
+    }
+
+    pre code { background: none; border: none; padding: 0; color: inherit; word-break: normal; }
+
+    .badge {
+      display: inline-block; padding: 0.18rem 0.45rem; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 600; white-space: nowrap;
+    }
+    .badge-post { background: #dbeafe; color: #1e40af; }
+    .badge-get { background: #dcfce7; color: #166534; }
+    .badge-del { background: #fee2e2; color: #991b1b; }
+
+    .table-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 1rem 0;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+    }
+
+    table { width: 100%; min-width: 540px; border-collapse: collapse; font-size: 0.85rem; }
+    th { text-align: left; padding: 0.65rem 0.75rem; border-bottom: 2px solid var(--border-hairline); color: var(--fg-muted); background: var(--bg-subtle); }
+    td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border-hairline); vertical-align: middle; }
+
+    .callout {
+      border-left: 3px solid var(--fg-title); background: var(--bg-subtle);
+      padding: 0.9rem 1.15rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 1.25rem 0; word-break: break-word;
+    }
+
+    /* Mobile Quick Navigation Pill Bar */
+    .mobile-nav-bar {
+      display: none;
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      padding: 0.6rem 0.25rem;
+      margin-bottom: 1.5rem;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .mobile-nav-pill {
+      font-size: 0.75rem;
+      padding: 0.35rem 0.75rem;
+      background: var(--hover-bg);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      color: var(--fg-title);
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    /* Changelog Timeline */
+    .changelog-timeline {
+      position: relative;
+      border-left: 2px solid var(--border-hairline);
+      padding-left: 1.5rem;
+      margin: 1.5rem 0 2.5rem 0.5rem;
+    }
+    .changelog-entry {
+      position: relative;
+      margin-bottom: 2.25rem;
+    }
+    .changelog-entry:last-child {
+      margin-bottom: 0.5rem;
+    }
+    .changelog-entry::before {
+      content: "";
+      position: absolute;
+      left: calc(-1.5rem - 6px);
+      top: 0.35rem;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--fg-title);
+      border: 2px solid var(--bg-page);
+    }
+    .changelog-header {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.6rem;
+    }
+    .changelog-version {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--fg-title);
+      font-family: var(--font-mono);
+    }
+    .changelog-date {
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--fg-muted);
+    }
+    .changelog-tag {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 600;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .changelog-tag.minor {
+      background: #eff6ff;
+      color: #1e40af;
+      border-color: #bfdbfe;
+    }
+    .changelog-list {
+      list-style: none;
+      padding-left: 0;
+      font-size: 0.875rem;
+    }
+    .changelog-list li {
+      position: relative;
+      padding-left: 1.25rem;
+      margin-bottom: 0.55rem;
+      line-height: 1.6;
+    }
+    .changelog-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--fg-muted);
+      font-weight: bold;
+    }
+    .changelog-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      margin-right: 0.35rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+    }
+    .badge-feat { background: #e0f2fe; color: #0369a1; }
+    .badge-perf { background: #fef3c7; color: #92400e; }
+    .badge-fix { background: #f3e8ff; color: #6b21a8; }
+    .badge-sec { background: #dcfce7; color: #166534; }
+
+    @media (max-width: 850px) {
+      .doc-layout { grid-template-columns: 1fr; gap: 1.25rem; }
+      .sidebar { display: none; }
+      .mobile-nav-bar { display: flex; gap: 0.45rem; }
+      .mobile-nav-pill { min-height: 44px; display: inline-flex; align-items: center; padding: 0.45rem 0.85rem; }
+      .nav-container { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 0.65rem 1rem; }
+      .nav-actions { width: 100%; display: flex; flex-direction: row; gap: 0.5rem; }
+      .nav-actions .btn { flex: 1; text-align: center; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 0.65rem; }
+      footer a { min-height: 40px; display: inline-flex; align-items: center; padding: 0.2rem 0.15rem; }
+      h1 { font-size: 1.55rem; }
+      h2 { font-size: 1.2rem; }
+      h3 { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="/" class="brand">
+        <img src="/logo-sm.png" alt="Safe Spaces Logo" width="32" height="32" decoding="async" style="height: 32px; width: 32px; object-fit: contain; border-radius: 4px;" />
+        FileFran Docs
+      </a>
+      <div class="nav-actions">
+        <a href="/" class="btn btn-outline">Dashboard</a>
+        <a href="https://whop.com/safespaceshub/filefran" target="_blank" class="btn btn-primary">Pro Tier</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <!-- Sidebar Nav -->
+    <aside class="sidebar">
+      <h4>Platform Releases</h4>
+      <ul>
+        <li><a href="#changelog">Changelog & Updates</a></li>
+      </ul>
+
+      <h4>Getting Started</h4>
+      <ul>
+        <li><a href="#overview">Overview & Constraints</a></li>
+        <li><a href="#authentication">Authentication</a></li>
+        <li><a href="#compression">Strict 5MB & KB Compressor</a></li>
+      </ul>
+
+      <h4>Developer Endpoints</h4>
+      <ul>
+        <li><a href="#endpoint-upload">Upload Asset</a></li>
+        <li><a href="#endpoint-list">List Assets</a></li>
+        <li><a href="#endpoint-details">Get Asset Details</a></li>
+        <li><a href="#endpoint-delete">Delete Asset</a></li>
+      </ul>
+
+      <h4>AI Structuring & Extraction</h4>
+      <ul>
+        <li><a href="#ai-extraction">AI Feature Extraction</a></li>
+        <li><a href="#ai-manifest">Dataset Export (JSON/JSONL)</a></li>
+        <li><a href="#ai-media-chunks">Audio & Video Temporal Chunks</a></li>
+        <li><a href="#mcp-server">Model Context Protocol (MCP)</a></li>
+      </ul>
+
+      <h4>Cloud Import & Vendor Freedom</h4>
+      <ul>
+        <li><a href="#google-migration">Multi-Vendor Cloud Import</a></li>
+        <li><a href="#google-picker">Google Account Direct Ingestion</a></li>
+      </ul>
+
+      <h4>AI Training Data Monetization</h4>
+      <ul>
+        <li><a href="#ai-monetization">Commercial Dataset Marketplace</a></li>
+        <li><a href="#ai-evaluation">Automated Dataset Evaluation</a></li>
+        <li><a href="#ai-licensing">Ugandan Law Compliance & Export</a></li>
+      </ul>
+
+      <h4>Albums & Collections</h4>
+      <ul>
+        <li><a href="#albums-api">Albums Management API</a></li>
+      </ul>
+
+      <h4>Cyber Defense & RLS</h4>
+      <ul>
+        <li><a href="#rls-security">Row-Level Security (RLS)</a></li>
+      </ul>
+
+      <h4>Remote Server Management</h4>
+      <ul>
+        <li><a href="#remote-management">Remote CLI & Operations</a></li>
+      </ul>
+
+      <h4>Dynamic Delivery</h4>
+      <ul>
+        <li><a href="#transformations">On-the-Fly Dynamic Transformations</a></li>
+        <li><a href="#transformation-params">Transformation Parameters</a></li>
+        <li><a href="#pdf-extraction">PDF Page Extraction</a></li>
+      </ul>
+
+      <h4>Billing & Capping</h4>
+      <ul>
+        <li><a href="#credit-algorithm">1GB Consumption Algorithm</a></li>
+        <li><a href="#whop-integration">Whop Automation Webhook</a></li>
+      </ul>
+
+      <h4>Test Use Cases & Examples</h4>
+      <ul>
+        <li><a href="#use-case-image">Case 1: Image AI Pipeline</a></li>
+        <li><a href="#use-case-audio">Case 2: Audio Speech & Whisper</a></li>
+        <li><a href="#use-case-video">Case 3: Video Chunk Search</a></li>
+        <li><a href="#use-case-takeout">Case 4: Google Photos Migration</a></li>
+      </ul>
+
+      <h4>Legal & Compliance</h4>
+      <ul>
+        <li><a href="#cookie-policy">Cookie & Storage Policy</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Quick Nav Carousel for Mobile / Tablets -->
+      <div class="mobile-nav-bar">
+        <a href="#changelog" class="mobile-nav-pill">Changelog</a>
+        <a href="#overview" class="mobile-nav-pill">Overview</a>
+        <a href="#cookie-policy" class="mobile-nav-pill">Cookie Policy</a>
+        <a href="#authentication" class="mobile-nav-pill">Auth</a>
+        <a href="#endpoint-upload" class="mobile-nav-pill">Upload</a>
+        <a href="#mcp-server" class="mobile-nav-pill">MCP Server</a>
+        <a href="#transformations" class="mobile-nav-pill">Transformations</a>
+        <a href="#ai-media-chunks" class="mobile-nav-pill">AI Chunks</a>
+        <a href="#use-case-image" class="mobile-nav-pill">Examples</a>
+      </div>
+
+      <section id="overview">
+        <h1>Developer API Reference</h1>
+        <p>FileFran is a targeted, high-performance media delivery and asset processing cloud hosted at <code>filefran.safespaceshub.com</code>. It is engineered for <strong>Images</strong>, <strong>PDFs</strong>, <strong>Documents</strong>, <strong>Audio</strong>, and <strong>Video</strong> with real-time dynamic transformations, automated Opus/H.264 compression, and temporal AI chunking.</p>
+        
+        <div class="callout">
+          <strong>Supported Formats & Smart Compression:</strong>
+          <ul style="margin: 0.5rem 0 0 1.25rem;">
+            <li><strong>Images & Documents:</strong> Maximum upload size of &lt; 5MB per file; images are automatically compressed into <strong>kilobytes (KB range)</strong> via an intelligent multi-pass WebP pipeline.</li>
+            <li><strong>Audio (WAV, MP3, M4A, FLAC, OGG):</strong> Transcoded into ultra-low-footprint 32kbps mono Opus (~240 KB/min) and split into 15-second timestamped AI chunks.</li>
+            <li><strong>Video (MP4, MOV, MKV, WebM):</strong> Scaled to 720p/480p and compressed via H.264 at CRF 28 (~85–90% byte savings) with 6-second streaming chunks and keyframe scene extraction.</li>
+            <li>Executable, binary, and unsafe script files are strictly blocked.</li>
+            <li>Usage is metered and capped in 1GB credit intervals.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="changelog">
+        <h2>Platform Releases & Changelog</h2>
+        <p>Track all platform milestones, performance enhancements, and developer capabilities shipped to production. Every release is tested against strict backwards compatibility benchmarks.</p>
+
+        <div class="changelog-timeline">
+          <!-- v2.5.0 -->
+          <div class="changelog-entry">
+            <div class="changelog-header">
+              <span class="changelog-version">v2.5.0</span>
+              <span class="changelog-tag">Latest Production</span>
+            </div>
+            <ul class="changelog-list">
+              <li><span class="changelog-badge badge-sec">SEC</span><strong>Multi-Layer DDoS &amp; Amplification Defense:</strong> Added dedicated tiered rate limiters across authentication (60/15m), API queries (180/min), heavy upload/import pipelines (30/min), and CDN delivery (600/min), paired with a 25-variant per-asset transformation cache-busting cap, 67MP decompression-bomb guards, 4096px output bounds, and anti-Slowloris connection timeouts.</li>
+              <li><span class="changelog-badge badge-sec">SEC</span><strong>Cryptographic Session Revocation &amp; Auth Hardening:</strong> Embedded per-user <code>tokenVersion</code> claims into JWTs for instant session invalidation on password reset, switched verification codes to CSPRNG + SHA-256 hashing with 5-attempt burn limits, and disabled query-string API key authentication to prevent credential leakage in access logs.</li>
+              <li><span class="changelog-badge badge-sec">SEC</span><strong>Hardened MCP Server v1.1 (Agent Sandboxing):</strong> Added <code>FILEFRAN_ALLOWED_DIRS</code> workspace containment with symlink resolution (<code>fs.realpathSync</code>), automatic blocking of sensitive credential/database files (<code>.env</code>, <code>.git</code>, <code>.ssh</code>, <code>*.pem</code>, <code>*.sqlite</code>), strict <code>fileId</code> format validation, concurrency throttling, and mandatory HTTPS for remote hosts.</li>
+              <li><span class="changelog-badge badge-sec">SEC</span><strong>Multi-Hop SSRF &amp; Zip-Bomb Protection:</strong> Upgraded remote URL imports to validate DNS resolution (IPv4 &amp; IPv6-mapped IPv4 ranges) on every HTTP redirect hop, strip cross-origin authorization headers, cap downloads at 45 MB, and enforce uncompressed byte limits on ZIP archive migrations.</li>
+              <li><span class="changelog-badge badge-sec">SEC</span><strong>SVG Sandboxing &amp; Strict CSP Headers:</strong> Enforced <code>Content-Security-Policy: sandbox</code>, <code>Content-Disposition: attachment</code>, and <code>X-Content-Type-Options: nosniff</code> on SVG delivery, plus HSTS and origin-allowlisted CORS across all API routes.</li>
+              <li><span class="changelog-badge badge-sec">SEC</span><strong>Verified Webhook &amp; Marketplace Payment Integrity:</strong> Enforced raw-payload HMAC-SHA256 signature verification on Whop billing webhooks and single-use server-verified payment reference checks on AI Dataset Marketplace purchases.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Zero-Secret GitHub OIDC + ECR + SSM Automated CI/CD:</strong> Transitioned production EC2 deployments to immutable Git commit-SHA Docker images in Amazon ECR, federated GitHub Actions OIDC authentication, EC2 IAM Instance Profile S3/ECR access, and automated health-checked rollbacks via AWS Systems Manager.</li>
+            </ul>
+          </div>
+
+          <!-- v2.4.0 -->
+          <div class="changelog-entry">
+            <div class="changelog-header">
+              <span class="changelog-version">v2.4.0</span>
+              <span class="changelog-tag minor">Minor Release</span>
+            </div>
+            <ul class="changelog-list">
+              <li><span class="changelog-badge badge-perf">PERF</span><strong>HTTP 304 Conditional GET Validation:</strong> Static and dynamic asset delivery now generates <code>ETag</code> and <code>Last-Modified</code> headers. Browsers and CDN nodes leverage standard conditional requests to eliminate redundant downstream byte transfers.</li>
+              <li><span class="changelog-badge badge-perf">PERF</span><strong>99% Asset Listing Payload Reduction:</strong> Optimized the <code>/api/v1/files</code> endpoint into a lightweight collection format (returning essential fields: ID, filename, MIME type, size, timestamps). Extended metadata, AI tags, and transcription chunks are deferred to targeted detail queries (<code>/api/v1/files/:id</code>).</li>
+              <li><span class="changelog-badge badge-perf">PERF</span><strong>In-Flight Request Deduplication & 15s SWR Caching:</strong> Added client-side request deduplication and a 15-second Stale-While-Revalidate query cache across the developer dashboard, eliminating repetitive server polling.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Automated Duplicate Asset Scanner:</strong> Introduced SHA-256 hash comparison across storage buckets, allowing developers to detect and prune duplicate media assets directly from the console.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Resilient Cloud Ingestion Pipeline:</strong> Upgraded Google Photos and Google Drive migration workers to a sequential processing queue with token expiration detection and automatic retry backoff.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Developer Announcement Dispatch:</strong> Secure bulk transactional email dispatch via authenticated TLS/SMTP transport for broadcasting platform updates and release notes to registered engineers.</li>
+              <li><span class="changelog-badge badge-fix">FIX</span><strong>Full Keyboard Accessibility & Focus Control:</strong> Implemented WCAG 2.1 AA compliant keyboard navigation (<code>Tab</code>, <code>Escape</code>, <code>Enter</code>), focus trapping in modals, and ARIA role enhancements across the developer interface.</li>
+            </ul>
+          </div>
+
+          <!-- v2.3.0 -->
+          <div class="changelog-entry">
+            <div class="changelog-header">
+              <span class="changelog-version">v2.3.0</span>
+              <span class="changelog-tag minor">Minor Release</span>
+            </div>
+            <ul class="changelog-list">
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Commercial AI Training Dataset Marketplace:</strong> Complete marketplace framework compliant with Ugandan Law (<em>The Copyright and Neighbouring Rights Act, 2006</em>), establishing clear chain of custody, attribution, and commercial rights for multimodal datasets.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Automated Dataset Quality Scoring:</strong> Built-in 0–100 heuristic evaluation system grading uploaded collections across image resolution, metadata richness, schema uniformity, and license validity.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>One-Click AI Dataset Packaging:</strong> Instant export of asset collections into standard training packages, generating verified JSONL manifests, annotations, and structured ZIP archives.</li>
+            </ul>
+          </div>
+
+          <!-- v2.2.0 -->
+          <div class="changelog-entry">
+            <div class="changelog-header">
+              <span class="changelog-version">v2.2.0</span>
+              <span class="changelog-tag minor">Minor Release</span>
+            </div>
+            <ul class="changelog-list">
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Multi-Vendor Cloud Ingestion:</strong> Connectors for seamless data migration from Google Drive, Google Photos, Dropbox, Microsoft OneDrive, and Amazon S3 buckets.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Google Picker Client Ingestion:</strong> Browser-native Google Drive / Photos picker integration enabling zero-egress asset selection and direct OAuth token ingestion.</li>
+              <li><span class="changelog-badge badge-sec">SEC</span><strong>Granular Scoped Permissions:</strong> Granular OAuth scope isolation ensuring read-only import access without requiring elevated cloud provider privileges.</li>
+            </ul>
+          </div>
+
+          <!-- v2.1.0 -->
+          <div class="changelog-entry">
+            <div class="changelog-header">
+              <span class="changelog-version">v2.1.0</span>
+              <span class="changelog-tag minor">Minor Release</span>
+            </div>
+            <ul class="changelog-list">
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Adaptive Media Processing Pipeline:</strong> Automated transcoding of audio streams into 32kbps mono Opus (~240 KB/min) with 15-second timestamped speech segments optimized for Whisper and speech-to-text models.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Intelligent Video Compression:</strong> Video normalization via H.264 CRF 28 transcoding (~85–90% byte savings) paired with 6-second temporal streaming chunks and keyframe scene extraction.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Real-Time Dynamic URL Transformations:</strong> Instant edge transformations supporting <code>w_</code> (width), <code>h_</code> (height), <code>c_</code> (crop mode), <code>q_</code> (quality), <code>f_</code> (format transcode to WebP/AVIF), and Gaussian blurring.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Multi-Page PDF Page Extraction:</strong> High-resolution rasterization of individual PDF pages via URL parameters (<code>/view/{fileId}/p_{pageNumber}</code>).</li>
+            </ul>
+          </div>
+
+          <!-- v2.0.0 -->
+          <div class="changelog-entry">
+            <div class="changelog-header">
+              <span class="changelog-version">v2.0.0</span>
+              <span class="changelog-tag minor">Major Architecture</span>
+            </div>
+            <ul class="changelog-list">
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Multi-Tenant Developer Workspace:</strong> Dedicated tenant isolation, scoped API keys (<code>ffran_live_...</code>), and unified console for team collaboration.</li>
+              <li><span class="changelog-badge badge-sec">SEC</span><strong>Database Row-Level Security (RLS):</strong> Architectural tenant boundary enforcement preventing unauthorized asset traversal, access token leakage, and cross-account access.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>1GB Credit Metering & Fair Consumption:</strong> Real-time byte-level accounting metering data ingress, transformations, and egress with automated protection against runaway usage.</li>
+              <li><span class="changelog-badge badge-feat">FEAT</span><strong>Whop Billing Webhook Automation:</strong> Fully automated billing and tier provisioning webhook extending capacity and subscription cycles upon checkout.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="authentication">
+        <h2>Authentication</h2>
+        <p>FileFran authenticates API requests via a secret Bearer token or custom header. Obtain your API key from the dashboard or through admin issuance.</p>
+        <pre><code># Standard Authorization header
+Authorization: Bearer ffran_live_xxxxxxxxxxxxxxxxxxxxxxxx
+
+# Or via custom header
+X-API-KEY: ffran_live_xxxxxxxxxxxxxxxxxxxxxxxx</code></pre>
+      </section>
+
+      <section id="compression">
+        <h2>Strict 5MB Limit & Image Compressor</h2>
+        <p>Every uploaded image goes through a strict multi-pass compressor that:</p>
+        <ol style="margin-left: 1.25rem;">
+          <li>Bounds maximum dimensions to 1920px (preserving aspect ratio).</li>
+          <li>Transcodes into highly optimized WebP format.</li>
+          <li>Reduces file footprint down to kilobytes (typically 50 KB – 300 KB), saving bandwidth and storage.</li>
+        </ol>
+      </section>
+
+      <section id="endpoint-upload">
+        <h2><span class="badge badge-post">POST</span> /api/v1/files/upload</h2>
+        <p>Upload a file using <code>multipart/form-data</code>.</p>
+        
+        <h3>Request Headers</h3>
+        <pre><code>Authorization: Bearer ffran_live_...
+Content-Type: multipart/form-data</code></pre>
+
+        <h3>Form Fields</h3>
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>file</code></td><td>Binary</td><td>The file payload (Images/Docs &lt; 5MB, Audio/Video up to 25MB pre-compression).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>cURL Example</h3>
+        <pre><code>curl -X POST https://filefran.safespaceshub.com/api/v1/files/upload \
+  -H "Authorization: Bearer ffran_live_..." \
+  -F "file=@photo.jpg"</code></pre>
+
+        <h3>Success Response (201 Created)</h3>
+        <pre><code>{
+  "success": true,
+  "file": {
+    "id": "file_893bf9d23ab1",
+    "filename": "photo.jpg",
+    "category": "image",
+    "mimeType": "image/webp",
+    "sizeBytes": 142850,
+    "sizeFormatted": "139.5 KB",
+    "width": 1280,
+    "height": 720,
+    "compression": {
+      "originalSizeBytes": 3200000,
+      "compressedSizeBytes": 142850,
+      "compressedSizeFormatted": "139.5 KB",
+      "reductionPercent": "95.5%"
+    },
+    "url": "https://filefran.safespaceshub.com/view/file_893bf9d23ab1",
+    "downloadUrl": "https://filefran.safespaceshub.com/api/v1/files/file_893bf9d23ab1/download"
+  },
+  "quota": {
+    "creditsRemaining": 0.9998,
+    "bytesRemaining": 1073598974,
+    "usagePercent": 0.01
+  }
+}</code></pre>
+      </section>
+
+      <section id="transformations">
+        <h2>On-the-Fly Dynamic Transformations</h2>
+        <p>Transform, resize, crop, convert format, and apply effects dynamically in real-time directly via the URL path:</p>
+        <pre><code>https://filefran.safespaceshub.com/view/:fileId/:transformation</code></pre>
+
+        <h3>Examples</h3>
+        <pre><code># 1. Resize to 600x400 with cover crop:
+https://filefran.safespaceshub.com/view/file_123/w_600,h_400,c_fill
+
+# 2. Convert to WebP at 80% quality:
+https://filefran.safespaceshub.com/view/file_123/f_webp,q_80
+
+# 3. Grayscale with blur:
+https://filefran.safespaceshub.com/view/file_123/w_500,blur_4,e_grayscale
+
+# 4. Extract Page 1 from a multi-page PDF:
+https://filefran.safespaceshub.com/view/file_pdf_456/p_1</code></pre>
+      </section>
+
+      <section id="transformation-params">
+        <h2>Supported Transformation Parameters</h2>
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Param</th><th>Values</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>w</code></td><td>Integer (e.g. 500)</td><td>Target width in pixels</td></tr>
+              <tr><td><code>h</code></td><td>Integer (e.g. 300)</td><td>Target height in pixels</td></tr>
+              <tr><td><code>c</code></td><td><code>fill</code>, <code>inside</code>, <code>scale</code></td><td>Crop / fit mode</td></tr>
+              <tr><td><code>q</code></td><td>1 - 100</td><td>Quality compression level (default: 80)</td></tr>
+              <tr><td><code>f</code></td><td><code>webp</code>, <code>png</code>, <code>jpeg</code>, <code>avif</code></td><td>Target image format</td></tr>
+              <tr><td><code>blur</code> / <code>b</code></td><td>Float (0.3 - 50)</td><td>Gaussian blur radius</td></tr>
+              <tr><td><code>e_grayscale</code></td><td>-</td><td>Converts colors to monochrome grayscale</td></tr>
+              <tr><td><code>r</code></td><td>90, 180, 270</td><td>Rotation degrees</td></tr>
+              <tr><td><code>p</code> / <code>page</code></td><td>Integer (1-based)</td><td>Extracts individual PDF page</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="ai-extraction">
+        <h2>AI Feature Extraction</h2>
+        <p>Every stored image and document is automatically analyzed and indexed for downstream AI vision models, OCR engines, or RAG pipelines.</p>
+        <pre><code>GET https://filefran.safespaceshub.com/api/v1/ai/extract/:id
+Authorization: Bearer ffran_live_...</code></pre>
+        <p>Returns dominant hex colors, perceptual brightness, channel statistics, aspect orientation, perceptual vectors, and prompt context strings.</p>
+      </section>
+
+      <section id="ai-manifest">
+        <h2>AI Dataset Export (JSON / JSONL)</h2>
+        <p>Export all workspace files formatted as multimodal AI training/evaluation manifests with direct CDN links and context prompts:</p>
+        <pre><code># JSON format:
+GET https://filefran.safespaceshub.com/api/v1/ai/manifest
+
+# JSONL format (ideal for fine-tuning or bulk ingestion):
+GET https://filefran.safespaceshub.com/api/v1/ai/manifest?format=jsonl</code></pre>
+      </section>
+
+      <section id="ai-media-chunks">
+        <h2>Audio & Video Temporal Chunks & AI Streaming</h2>
+        <p>Audio and video files are compressed into ultra-low-footprint Opus / H.264 formats and partitioned into timestamped temporal slices (15s for audio, 6s for video) for rapid speech recognition and vision-language model indexing:</p>
+        <pre><code>GET https://filefran.safespaceshub.com/api/v1/ai/media-manifest/:id
+Authorization: Bearer ffran_live_...</code></pre>
+        <p>Returns timestamped chunk IDs, duration slices, size in KBs, and individual direct streaming links (<code>/view/:fileId/chunk_:index</code>) allowing AI models to process seconds of media rather than downloading multi-megabyte streams.</p>
+      </section>
+
+      <section id="mcp-server">
+        <h2>Model Context Protocol (MCP) Server</h2>
+        <p>FileFran provides an official, hardened Model Context Protocol (MCP) server allowing AI agents in <strong>Claude Desktop</strong>, <strong>Cursor</strong>, <strong>Windsurf</strong>, or <strong>Antigravity</strong> to directly upload files, extract visual/textual features, query audio/video temporal chunks, and generate transformed dynamic URLs within agent workflows.</p>
+
+        <div class="callout">
+          <strong>Security Architecture:</strong> Built-in workspace boundary containment (<code>FILEFRAN_ALLOWED_DIRS</code> with symlink resolution and automatic blocking of <code>.env</code>, <code>.git</code>, <code>.ssh</code>, keys, and SQLite databases), strict <code>fileId</code> validation, 25MB pre-flight buffer verifications, concurrency throttling (max 4 parallel tool calls), mandatory HTTPS enforcement, and 45-second network request abort timers.
+        </div>
+
+        <h3>1. Available MCP Tools</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Tool Name</th>
+                <th>Description</th>
+                <th>Arguments</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>filefran_upload_media</code></td>
+                <td>Uploads a local image, document, audio, or video file to FileFran. Automatically applies multi-pass WebP compression for images and Opus/H.264 transcoding for audio/video.</td>
+                <td><code>filePath</code> (string, required), <code>filename</code> (string, optional)</td>
+              </tr>
+              <tr>
+                <td><code>filefran_get_ai_features</code></td>
+                <td>Retrieves extracted visual/media features, including dominant hex color palette, 8x8 perceptual vector matrix, document token analysis, and LLM prompt context.</td>
+                <td><code>fileId</code> (string, required)</td>
+              </tr>
+              <tr>
+                <td><code>filefran_get_media_chunks</code></td>
+                <td>Fetches segmented temporal streaming chunks (15s Opus audio slices, 6s H.264 video keyframe chunks) for Whisper or vision models.</td>
+                <td><code>fileId</code> (string, required)</td>
+              </tr>
+              <tr>
+                <td><code>filefran_transform_url</code></td>
+                <td>Constructs a signed on-the-fly dynamic media URL with width, height, crop mode, format, and blur transformations.</td>
+                <td><code>fileId</code> (string, required), <code>width</code>, <code>height</code>, <code>crop</code>, <code>format</code>, <code>blur</code></td>
+              </tr>
+              <tr>
+                <td><code>filefran_list_workspace_manifest</code></td>
+                <td>Lists workspace files formatted as an AI dataset manifest (with direct CDN links and metadata) ready for LLM fine-tuning or RAG ingestion.</td>
+                <td><code>category</code> (string: <code>image</code> | <code>document</code> | <code>audio</code> | <code>video</code>, optional)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. Claude Desktop Integration</h3>
+        <p>Add the following configuration to your Claude Desktop config file:</p>
+        <p style="font-size:0.85rem; color:var(--fg-muted);">
+          <strong>Windows:</strong> <code>%APPDATA%\Claude\claude_desktop_config.json</code><br>
+          <strong>macOS:</strong> <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>
+        </p>
+        <pre><code>{
+  "mcpServers": {
+    "filefran": {
+      "command": "node",
+      "args": ["/absolute/path/to/filefran/mcp/index.js"],
+      "env": {
+        "FILEFRAN_API_KEY": "ffran_live_YOUR_API_KEY",
+        "FILEFRAN_URL": "https://filefran.safespaceshub.com",
+        "FILEFRAN_ALLOWED_DIRS": "/absolute/path/to/allowed/media/directory"
+      }
+    }
+  }
+}</code></pre>
+
+        <h3>3. Cursor & Windsurf Integration</h3>
+        <p>In Cursor Settings &rarr; Features &rarr; <strong>MCP Servers</strong>, click <strong>+ Add New MCP Server</strong>:</p>
+        <ul>
+          <li><strong>Name:</strong> <code>filefran</code></li>
+          <li><strong>Type:</strong> <code>command</code></li>
+          <li><strong>Command:</strong> <code>node /absolute/path/to/filefran/mcp/index.js</code></li>
+        </ul>
+        <p>Ensure the environment variables <code>FILEFRAN_API_KEY</code> and <code>FILEFRAN_URL</code> are configured or declared in your project's <code>.env</code> file.</p>
+
+        <h3>4. Direct Agent Prompt Example</h3>
+        <p>Once registered, you can prompt your LLM agent naturally:</p>
+        <pre><code>"Upload the screenshot at ./assets/diagram.png to FileFran, extract its dominant colors and perceptual vector, and give me a 400px wide WebP thumbnail URL for our README."</code></pre>
+        <p>The agent will autonomously execute <code>filefran_upload_media</code>, followed by <code>filefran_get_ai_features</code> and <code>filefran_transform_url</code>, returning the exact optimized URLs and structured embeddings.</p>
+      </section>
+
+      <section id="google-migration">
+        <h2>Multi-Vendor Cloud Import & Lock-In Freedom Engine</h2>
+        <p>FileFran liberates your assets from cloud vendor lock-in. Seamlessly stream, migrate, and import media from <strong>Google Drive</strong>, <strong>Google Photos</strong>, <strong>Dropbox</strong>, <strong>Microsoft OneDrive</strong>, <strong>Box</strong>, <strong>Cloudinary</strong>, <strong>AWS S3</strong>, or generic public URLs with automatic KBs compression, AI feature extraction, and SSRF cyber protection.</p>
+
+        <h3>1. Direct URL / Cloud Link Import</h3>
+        <p>Stream directly from any remote vendor sharing link or public asset URL:</p>
+        <pre><code># Import from Google Drive, Dropbox, OneDrive, S3, or Cloudinary
+curl -X POST https://filefran.safespaceshub.com/api/v1/integrations/import/url \
+  -H "Authorization: Bearer ffran_live_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://drive.google.com/file/d/1B2C3D4E5F/view?usp=sharing",
+    "filename": "hero_banner.jpg",
+    "albumId": "alb_optional_target_album"
+  }'</code></pre>
+
+        <h3>2. Multi-Vendor Archive Migration (ZIP / TAR)</h3>
+        <p>Upload entire export archives from Google Takeout, Dropbox, Apple iCloud Photos, or WordPress. FileFran unpacks all files, optimizes each asset into WebP / Opus / H.264, extracts AI metadata, and imports them directly into your workspace or target album:</p>
+        <pre><code>curl -X POST https://filefran.safespaceshub.com/api/v1/integrations/import/archive \
+  -H "Authorization: Bearer ffran_live_YOUR_KEY" \
+  -F "archive=@CloudExportArchive.zip" \
+  -F "albumId=alb_optional_target_album"</code></pre>
+
+        <h3 id="google-picker">3. Google Account Direct Ingestion (Picker & GIS)</h3>
+        <p>Import directly from an authenticated Google account in the browser without manually downloading or re-uploading large ZIP files. The browser presents the official Google Picker dialog and securely forwards the file ID and OAuth token to FileFran for high-speed streaming ingestion:</p>
+        <pre><code>curl -X POST https://filefran.safespaceshub.com/api/v1/integrations/google/picker-import \
+  -H "Authorization: Bearer ffran_live_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fileId": "1AbC2DeF3GhI4JkL5MnOpQrStUvWxYz",
+    "name": "project_render.png",
+    "mimeType": "image/png",
+    "oauthToken": "ya29.a0AfH6SM...",
+    "albumId": "alb_launch_visuals"
+  }'</code></pre>
+      </section>
+
+      <section id="ai-monetization">
+        <h2>Commercial AI Training Data Marketplace</h2>
+        <p>FileFran allows creators to opt in and monetize their curated media albums as licensed commercial AI training datasets. Creators choose which albums to open for AI training while keeping private albums 100% strictly private and RLS-isolated. Creators earn a <strong>90% royalty payout</strong> on every licensed purchase.</p>
+
+        <div class="callout">
+          <strong>Key Tenet of Data Privacy:</strong> Albums are private by default. An album is <em>never</em> visible to AI buyers or models unless the creator explicitly enables <strong>AI Dataset Monetization</strong> and confirms consent under Ugandan Law.
+        </div>
+
+        <h3 id="ai-evaluation">1. Automated Dataset Fitness Evaluation</h3>
+        <p>Before and during marketplace listing, FileFran's automated evaluation engine grades dataset quality from 0 to 100 across resolution, format distribution, OCR richness, and semantic diversity:</p>
+        <pre><code># Trigger automated evaluation of an owned album
+GET /api/v1/albums/:albumId/evaluation
+Authorization: Bearer ffran_live_YOUR_KEY
+
+# Response includes:
+# - score: 0 to 100
+# - suggestedPriceUsd: Recommended commercial valuation
+# - targetArchitectures: ['Vision Diffusion', 'Multimodal LLM', 'OCR', 'ASR']
+# - previewThumbnails: 3–6 preview assets for buyer inspection</code></pre>
+
+        <h3>2. Configure Album AI Monetization</h3>
+        <pre><code># Enable or adjust AI training terms on your album
+PATCH /api/v1/albums/:albumId/monetization
+Authorization: Bearer ffran_live_YOUR_KEY
+Content-Type: application/json
+
+{
+  "aiMonetizationEnabled": true,
+  "priceUsd": 25.00,
+  "samplePreviewCount": 4,
+  "datasetTags": "african-wildlife, nature, 4k-photography, diffusion-prior",
+  "licenseTerms": "Standard Commercial AI Training License under The Copyright and Neighbouring Rights Act, 2006 (Uganda)."
+}</code></pre>
+
+        <h3>3. Browse & Inspect Datasets (Buyers & AI Labs)</h3>
+        <pre><code># List available commercial datasets
+GET https://filefran.safespaceshub.com/api/v1/marketplace/datasets?search=wildlife
+
+# Inspect evaluation metrics, sample previews, and licensing terms
+GET https://filefran.safespaceshub.com/api/v1/marketplace/datasets/:albumId</code></pre>
+
+        <h3 id="ai-licensing">4. Purchase, Ugandan Legal Licensing & Bulk Export</h3>
+        <p>AI training companies complete payment per album and receive a cryptographically signed license agreement governed by <strong>The Copyright and Neighbouring Rights Act, 2006 (Uganda)</strong>. The licensee can instantly stream-export the full-resolution training dataset in a single ZIP containing a training manifest and legal license:</p>
+        <pre><code># 1. Purchase commercial training license (records transaction & issues license token)
+POST https://filefran.safespaceshub.com/api/v1/marketplace/datasets/:albumId/purchase
+Authorization: Bearer ffran_live_BUYER_KEY
+Content-Type: application/json
+
+{
+  "paymentMethod": "card",
+  "paymentRef": "ch_3Pz7x8Y9..."
+}
+
+# Response:
+# { "success": true, "licenseToken": "lic_9f83e20a...", "exportUrl": "..." }
+
+# 2. Bulk-export full dataset archive (includes manifest.json & LICENSE.txt)
+GET https://filefran.safespaceshub.com/api/v1/marketplace/datasets/:albumId/export?token=lic_9f83e20a...</code></pre>
+
+        <p>The exported ZIP archive contains:</p>
+        <ul>
+          <li><strong>Original full-resolution files:</strong> Unaltered media for lossless model pretraining and fine-tuning.</li>
+          <li><code>manifest.json</code>: PyTorch, Hugging Face, and TensorFlow-compatible metadata with dimensions, aspect ratios, OCR tokens, colors, perceptual hashes, and semantic tags.</li>
+          <li><code>LICENSE.txt</code>: Legally binding grant of non-exclusive, irrevocable commercial model training rights under Ugandan law with creator attribution and Safe Spaces Hub terms.</li>
+        </ul>
+
+        <h3>5. Creator Earnings & Royalty Dashboard</h3>
+        <pre><code>GET https://filefran.safespaceshub.com/api/v1/marketplace/my-earnings
+Authorization: Bearer ffran_live_YOUR_KEY
+
+# Returns total earned USD, available balance, and itemized purchase history</code></pre>
+      </section>
+
+      <section id="albums-api">
+        <h2>Albums & Collections Management API</h2>
+        <p>Organize assets into custom albums with strict Row-Level Security (RLS) isolation, cover image assignment, and public showcase links.</p>
+
+        <h3>Create Album</h3>
+        <pre><code>POST /api/v1/albums
+Authorization: Bearer ffran_live_YOUR_KEY
+Content-Type: application/json
+
+{
+  "title": "Summer Campaign 2026",
+  "description": "Curated launch visuals and promotional videos",
+  "isPublic": true,
+  "fileIds": ["file_abc123", "file_def456"]
+}</code></pre>
+
+        <h3>List Workspace Albums</h3>
+        <pre><code>GET /api/v1/albums
+Authorization: Bearer ffran_live_YOUR_KEY</code></pre>
+
+        <h3>Manage Album Files</h3>
+        <pre><code># Add files to an album
+POST /api/v1/albums/:albumId/files
+{ "fileIds": ["file_ghi789"] }
+
+# Remove a file from an album
+DELETE /api/v1/albums/:albumId/files/:fileId</code></pre>
+
+        <h3>Public Album Showcase</h3>
+        <p>Public albums generate a secure share link viewable by anyone without requiring developer authentication:</p>
+        <pre><code>GET https://filefran.safespaceshub.com/api/v1/albums/public/:shareToken</code></pre>
+      </section>
+
+      <section id="rls-security">
+        <h2>Row-Level Security (RLS) & Multi-Tenant Data Isolation</h2>
+        <p>FileFran implements airtight Row-Level Security across the database and storage layers:</p>
+        <ul>
+          <li><strong>Tenant Boundary Scoping:</strong> All queries for files, albums, API keys, and activity logs are strictly scoped by <code>user_id = ?</code>. Tenants can never inspect, modify, or download assets belonging to another account.</li>
+          <li><strong>IDOR Protection:</strong> Album management rigorously verifies that all attached file IDs belong strictly to the authenticated user before association.</li>
+          <li><strong>SSRF Cyber Defense:</strong> All server-side media imports validate DNS resolutions, explicitly denying private IP addresses (RFC 1918), loopback, link-local, and cloud metadata hostnames (<code>169.254.169.254</code>).</li>
+        </ul>
+      </section>
+
+      <section id="remote-management">
+        <h2>Remote Server Management from Any Other Computer</h2>
+        <p>Administrators can manage the FileFran server from <strong>ANY</strong> laptop, desktop, or cloud terminal in the world without requiring SSH keys or local environment setup.</p>
+
+        <h3>1. Universal CLI (Node.js)</h3>
+        <pre><code># Run from any computer with Node.js installed:
+export FILEFRAN_HOST="https://filefran.safespaceshub.com"
+export FILEFRAN_KEY="&lt;YOUR_ADMIN_MASTER_KEY&gt;"
+
+# Check live server health, CPU, RAM, and storage:
+node bin/filefran-admin.js status
+
+# List developer accounts and quotas:
+node bin/filefran-admin.js users
+
+# Update developer tier:
+node bin/filefran-admin.js set-tier dev@company.com pro 50
+
+# Download instant live database backup:
+node bin/filefran-admin.js backup filefran_snapshot.sqlite
+
+# View security logs:
+node bin/filefran-admin.js logs 50
+
+# Gracefully restart service:
+node bin/filefran-admin.js restart</code></pre>
+
+        <h3>2. Shell Script (Linux / macOS / WSL)</h3>
+        <pre><code>./scripts/filefran-admin.sh status
+./scripts/filefran-admin.sh backup
+./scripts/filefran-admin.sh users
+./scripts/filefran-admin.sh restart</code></pre>
+
+        <h3>3. PowerShell (Windows)</h3>
+        <pre><code>.\scripts\filefran-admin.ps1 -Command status
+.\scripts\filefran-admin.ps1 -Command backup
+.\scripts\filefran-admin.ps1 -Command users
+.\scripts\filefran-admin.ps1 -Command restart</code></pre>
+
+        <h3>4. Direct REST API Endpoints</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/api/v1/admin/system/status</code></td>
+              <td>CPU cores, load avg, host RAM, system uptime, and SQLite stats.</td>
+            </tr>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/api/v1/admin/system/logs</code></td>
+              <td>Real-time security and activity audit events.</td>
+            </tr>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/api/v1/admin/system/backup</code></td>
+              <td>Streams a live vacuumed SQLite database snapshot file (.sqlite).</td>
+            </tr>
+            <tr>
+              <td><code>POST</code></td>
+              <td><code>/api/v1/admin/system/clear-cache</code></td>
+              <td>Flushes cached transformed variants from storage.</td>
+            </tr>
+            <tr>
+              <td><code>POST</code></td>
+              <td><code>/api/v1/admin/system/restart</code></td>
+              <td>Triggers graceful service restart.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="whop-integration">
+        <h2>Whop.com Automated Billing & 1GB Quota</h2>
+        <p>Subscriptions and renewals are processed at <a href="https://whop.com/safespaceshub/filefran" target="_blank">https://whop.com/safespaceshub/filefran</a>.</p>
+        <p>When users pay, Whop triggers our automated webhook, updating their renewal date and immediately granting 50 GB capped consumption allowance without manual intervention.</p>
+        <pre><code>POST https://filefran.safespaceshub.com/api/v1/webhooks/whop</code></pre>
+      </section>
+
+      <!-- Real-World Test Use Cases & Code Examples -->
+      <section id="use-case-image">
+        <h2>Real-World Use Case 1: Image Upload, WebP Compression & Vision AI Extraction</h2>
+        <p><strong>Goal:</strong> Upload a raw 3MB smartphone photo, compress it into ~80 KB WebP, extract the dominant color hex and 8x8 perceptual vector, and inject the metadata directly into a vision model prompt.</p>
+
+        <h3>Node.js / TypeScript Example</h3>
+        <pre><code>import fs from 'fs';
+
+async function uploadAndAnalyzeImage() {
+  const fileStream = fs.createReadStream('./sunset.jpg');
+  const formData = new FormData();
+  formData.append('file', new Blob([fs.readFileSync('./sunset.jpg')]), 'sunset.jpg');
+
+  const res = await fetch('https://filefran.safespaceshub.com/api/v1/files/upload', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ffran_live_YOUR_KEY' },
+    body: formData
+  });
+
+  const data = await res.json();
+  console.log('Stored Compressed WebP URL:', data.file.url);
+  console.log('Compression Ratio:', data.file.compression.reductionPercent); // e.g. "97.4%"
+  console.log('Dominant Color:', data.file.aiFeatures.colorProfile.dominantHex); // e.g. "#ff6432"
+  console.log('Perceptual 8x8 Vector:', data.file.aiFeatures.aiVector8x8); // 64-element matrix
+
+  // Inject into LLM context prompt:
+  const prompt = `Context: ${data.file.aiFeatures.aiPromptContext}. Image URL: ${data.file.url}`;
+  return prompt;
+}</code></pre>
+      </section>
+
+      <section id="use-case-audio">
+        <h2>Real-World Use Case 2: Voice Audio Ingestion & 15s Slicing for Whisper / ASR</h2>
+        <p><strong>Goal:</strong> Ingest meeting recordings, interviews, or voice notes (WAV/MP3). Transcode to 32kbps Opus (~240KB/min) and retrieve individual 15-second chunks for parallel transcription.</p>
+
+        <h3>Python / Requests Example</h3>
+        <pre><code>import requests
+
+API_KEY = "ffran_live_YOUR_KEY"
+headers = {"Authorization": f"Bearer {API_KEY}"}
+
+# 1. Upload audio recording
+with open("meeting.wav", "rb") as f:
+    upload_res = requests.post(
+        "https://filefran.safespaceshub.com/api/v1/files/upload",
+        headers=headers,
+        files={"file": ("meeting.wav", f, "audio/wav")}
+    ).json()
+
+file_id = upload_res["file"]["id"]
+print(f"Compressed audio to Opus: {upload_res['file']['sizeFormatted']}")
+
+# 2. Retrieve AI Media Manifest with 15-second slices
+manifest = requests.get(
+    f"https://filefran.safespaceshub.com/api/v1/ai/media-manifest/{file_id}",
+    headers=headers
+).json()
+
+for chunk in manifest["chunks"]:
+    print(f"Chunk {chunk['index']} ({chunk['timeframe']['label']}): {chunk['streamUrl']}")
+    # Feed chunk['streamUrl'] directly to OpenAI Whisper, Gemini Audio, or local speech-to-text models</code></pre>
+      </section>
+
+      <section id="use-case-video">
+        <h2>Real-World Use Case 3: Video Scene Search & Keyframe Vision Indexing</h2>
+        <p><strong>Goal:</strong> Store video lectures, agricultural/environmental field videos, or product demos. Compress to 720p H.264 CRF 28, extract keyframes every 3 seconds, and slice into 6-second streaming chunks.</p>
+
+        <h3>cURL & AI Query Workflow</h3>
+        <pre><code># 1. Upload video (up to 25MB before compression):
+curl -X POST https://filefran.safespaceshub.com/api/v1/files/upload \
+  -H "Authorization: Bearer ffran_live_YOUR_KEY" \
+  -F "file=@demo.mp4"
+
+# 2. Get temporal chunk manifest:
+curl -s https://filefran.safespaceshub.com/api/v1/ai/media-manifest/file_abc123 \
+  -H "Authorization: Bearer ffran_live_YOUR_KEY"
+
+# Response provides lightweight 6-second streaming slices:
+# https://filefran.safespaceshub.com/view/file_abc123/chunk_0  (0.0s - 6.0s)
+# https://filefran.safespaceshub.com/view/file_abc123/chunk_1  (6.0s - 12.0s)
+# Web clients and AI models stream only the relevant 6s slice instead of full multi-megabyte videos.</code></pre>
+      </section>
+
+      <section id="use-case-takeout">
+        <h2>Real-World Use Case 4: Google Photos & Drive Full Library Migration</h2>
+        <p><strong>Goal:</strong> Move an entire Google Photos Takeout export or Google Drive folder archive into FileFran with automated filtering, strict &lt;5MB compliance, and multi-pass compression into kilobytes.</p>
+
+        <h3>Batch Takeout cURL Example</h3>
+        <pre><code># Stream full Takeout ZIP archive:
+curl -X POST https://filefran.safespaceshub.com/api/v1/integrations/google/takeout-zip \
+  -H "Authorization: Bearer ffran_live_YOUR_KEY" \
+  -F "archive=@takeout-20261028-photos.zip"
+
+# Response:
+{
+  "success": true,
+  "summary": {
+    "totalProcessed": 48,
+    "importedCount": 42,
+    "skippedCount": 6
+  },
+  "results": {
+    "imported": [
+      {
+        "filename": "IMG_2026_01.jpg",
+        "category": "image",
+        "originalSize": 3845920,
+        "finalCompressedSize": 142100,
+        "sizeFormatted": "138.8 KB",
+        "reduction": "96.3%",
+        "publicUrl": "https://filefran.safespaceshub.com/view/file_89ab32"
+      }
+    ]
+  }
+}</code></pre>
+      </section>
+
+      <section id="cookie-policy">
+        <h2>Cookie & Local Storage Policy</h2>
+        <p>FileFran is engineered with a strict privacy-first architecture. This policy details how FileFran (operated by <strong>Safe Spaces AI Innovation Hub - SMC Limited</strong>) utilizes cookies, browser local storage, and caching mechanisms under the <em>Data Protection and Privacy Act, 2019</em> (Republic of Uganda) and international standards (GDPR / ePrivacy Directive).</p>
+
+        <div class="callout">
+          <strong>Key Policy Summary:</strong>
+          <ul style="margin: 0.5rem 0 0 1.25rem;">
+            <li><strong>Zero Tracking Cookies:</strong> We do not inject behavioral advertising cookies, cross-site trackers, or third-party profiling scripts.</li>
+            <li><strong>Strictly Necessary Storage:</strong> Cookies and local storage keys are used strictly for authentication session tokens (<code>filefran_token</code> / HttpOnly headers) and security verification.</li>
+            <li><strong>Performance & SWR Caching:</strong> Ephemeral client memory and local storage are utilized for a 15-second Stale-While-Revalidate query cache to accelerate UI responsiveness and reduce unnecessary server requests.</li>
+            <li><strong>User Control:</strong> Developers and users have complete autonomy to clear cached data, revoke sessions, or configure their browser storage settings at any time.</li>
+          </ul>
+        </div>
+
+        <h3>1. Types of Storage Technologies Used</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Identifier / Key</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Purpose & Lifetime</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>token</code> (Cookie / Header)</td>
+                <td>HttpOnly Cookie / Bearer</td>
+                <td><span class="badge badge-sec" style="color: #166534; background: #dcfce7; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Strictly Necessary</span></td>
+                <td>Stores encrypted JSON Web Token (JWT) authenticating developer sessions and authorizing API requests. Expires upon session logout or token invalidation.</td>
+              </tr>
+              <tr>
+                <td><code>filefran_token</code></td>
+                <td>LocalStorage</td>
+                <td><span class="badge badge-sec" style="color: #166534; background: #dcfce7; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Strictly Necessary</span></td>
+                <td>Client-side persistence of the active API Bearer authorization token used by dashboard fetch requests.</td>
+              </tr>
+              <tr>
+                <td><code>ffran_cookie_consent</code></td>
+                <td>LocalStorage</td>
+                <td><span class="badge" style="color: #1e40af; background: #eff6ff; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Functional</span></td>
+                <td>Stores the developer's cookie consent preference (<code>all</code> or <code>essential</code>) to prevent repetitive banner popups. Persists until cleared by user.</td>
+              </tr>
+              <tr>
+                <td><code>ffran_assets_cache</code></td>
+                <td>In-Memory / SWR</td>
+                <td><span class="badge" style="color: #92400e; background: #fef3c7; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Performance</span></td>
+                <td>15-second client-side cache reducing repetitive asset listing round-trips to the server during active dashboard navigation. Expired automatically.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. Third-Party Integrations & Sandboxing</h3>
+        <p>FileFran limits external vendor connections strictly to optional user-initiated actions:</p>
+        <ul style="margin-left: 1.25rem;">
+          <li><strong>Google Picker / Cloud Import:</strong> When initiating an import from Google Drive or Google Photos, OAuth consent is sandboxed within Google's authentication domain. No cross-site tracking cookies are stored on FileFran's domain.</li>
+          <li><strong>Whop.com Webhooks:</strong> Subscription billing and plan updates communicate exclusively via server-to-server cryptographically signed webhooks; no customer tracking scripts are loaded on the client.</li>
+        </ul>
+
+        <h3>3. Managing and Revoking Cookie Consent</h3>
+        <p>You can manage your cookie preferences at any time:</p>
+        <ol style="margin-left: 1.25rem;">
+          <li>Click the <strong>Cookie Policy</strong> link in the platform footer or use the <strong>Clear Cached Data</strong> button in the dashboard to flush cached assets.</li>
+          <li>Log out of your account to clear active authentication credentials and session tokens immediately.</li>
+          <li>Use your browser settings (Chrome, Firefox, Safari, Edge) to block or delete cookies from <code>filefran.safespaceshub.com</code>. Note that disabling strictly necessary cookies will prevent login and workspace access.</li>
+        </ol>
+
+        <p style="font-size: 0.8rem; color: var(--fg-muted); margin-top: 1.5rem;">For privacy questions or legal inquiries, reach out to our legal and governance team at <a href="mailto:info@safespaceshub.com" style="color: var(--fg-title);">info@safespaceshub.com</a>.</p>
+      </section>
+    </main>
+  </div>
+
+  <footer style="border-top: 1px solid var(--border-hairline); background: var(--bg-subtle); margin-top: 4rem; padding: 3rem 1.5rem 2rem 1.5rem;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border-hairline);">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+            <img src="/logo-sm.png" alt="Safe Spaces Logo" width="30" height="30" loading="lazy" decoding="async" style="height: 30px; width: 30px; object-fit: contain; border-radius: 4px;" />
+            <strong style="color: var(--fg-title); font-size: 1rem;">Safe Spaces AI Hub</strong>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--fg-muted); line-height: 1.6; margin-bottom: 0.75rem;">
+            Safe Spaces AI Innovation Hub - SMC Limited. Advancing ethical artificial intelligence, edge software architecture, and high-impact digital products across East Africa.
+          </p>
+          <div style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--fg-muted);">
+            Chapter: Mbarara, Uganda (HQ)
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-size: 0.75rem; font-family: var(--font-mono); text-transform: uppercase; color: var(--fg-muted); letter-spacing: 0.05em; margin-bottom: 0.75rem;">Headquarters & Location</h4>
+          <p style="font-size: 0.8rem; color: var(--fg-body); line-height: 1.6;">
+            Amazon Building, 4th Floor • Hive Colab<br />
+            Mbarara High Street, Uganda
+          </p>
+          <div style="margin-top: 0.5rem;">
+            <a href="https://www.google.com/maps/place/Safe+Spaces+AI+Innovation+Hub/@-0.6082977,30.6579433,726m/data=!3m2!1e3!4b1!4m6!3m5!1s0x19d91b7bb03ce9e1:0xd3d62bafe2a618b0!8m2!3d-0.6083031!4d30.6605236!16s%2Fg%2F11nr8q6735?entry=ttu" target="_blank" rel="noopener noreferrer" style="font-size: 0.75rem; color: var(--fg-title); text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 0.25rem;">
+              📍 View on Google Maps →
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="font-size: 0.75rem; font-family: var(--font-mono); text-transform: uppercase; color: var(--fg-muted); letter-spacing: 0.05em; margin-bottom: 0.75rem;">Connect & Inquiries</h4>
+          <p style="font-size: 0.8rem; margin-bottom: 0.35rem;">
+            <a href="mailto:info@safespaceshub.com" style="color: var(--fg-body); text-decoration: none;">✉️ info@safespaceshub.com</a>
+          </p>
+          <p style="font-size: 0.8rem; margin-bottom: 0.75rem;">
+            <a href="tel:+256791219799" style="color: var(--fg-body); text-decoration: none;">📞 +256 791 219 799</a>
+          </p>
+          <h4 style="font-size: 0.7rem; font-family: var(--font-mono); text-transform: uppercase; color: var(--fg-muted); letter-spacing: 0.05em; margin-bottom: 0.35rem;">Official Channels</h4>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.8rem; font-weight: 500;">
+            <a href="https://x.com/safespacesaihub" target="_blank" rel="noopener noreferrer" style="color: var(--fg-title); text-decoration: none;">X / Twitter</a>
+            <a href="https://github.com/safe-spaces-ai" target="_blank" rel="noopener noreferrer" style="color: var(--fg-title); text-decoration: none;">GitHub</a>
+            <a href="https://www.linkedin.com/company/safe-spacesug/" target="_blank" rel="noopener noreferrer" style="color: var(--fg-title); text-decoration: none;">LinkedIn</a>
+            <a href="https://www.facebook.com/safespacesH/" target="_blank" rel="noopener noreferrer" style="color: var(--fg-title); text-decoration: none;">Facebook</a>
+            <a href="https://www.instagram.com/safespaceshub/" target="_blank" rel="noopener noreferrer" style="color: var(--fg-title); text-decoration: none;">Instagram</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.75rem; font-family: var(--font-mono); color: var(--fg-muted);">
+        <div>
+          © Safe Spaces AI Innovation Hub - SMC Limited. All rights reserved. Governed strictly under the Laws of the Republic of Uganda.
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
+          <a href="#cookie-policy" style="color: var(--fg-title); text-decoration: none; font-weight: 500;">Cookie Policy</a>
+          <span>•</span>
+          <a href="https://safespaceshub.com/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--fg-title); text-decoration: none; font-weight: 500;">Privacy Policy</a>
+          <span>•</span>
+          <a href="https://safespaceshub.com/terms" target="_blank" rel="noopener noreferrer" style="color: var(--fg-title); text-decoration: none; font-weight: 500;">Terms of Service</a>
+          <span>•</span>
+          <a href="/" style="color: var(--fg-muted); text-decoration: none;">Dashboard Console</a>
+          <span>•</span>
+          <a href="https://whop.com/safespaceshub/filefran" target="_blank" style="color: var(--fg-muted); text-decoration: none;">Whop Tier</a>
+          <span>•</span>
+          <a href="https://safespaceshub.com" target="_blank" style="color: var(--fg-muted); text-decoration: none;">safespaceshub.com</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Compact Floating Cookie Consent Notice -->
+  <div id="cookieConsentBanner" style="display: none; position: fixed; bottom: 0.75rem; left: 50%; transform: translateX(-50%); width: calc(100% - 1.5rem); max-width: 760px; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 0.75rem 1rem; color: #f8fafc; z-index: 99999; box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.45);">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 200px; font-size: 0.78rem; line-height: 1.4; color: #cbd5e1;">
+        <strong style="color: #fff;">Cookies:</strong> Strictly necessary session &amp; cache tokens only. Zero ad trackers.
+      </div>
+      <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: nowrap;">
+        <a href="#cookie-policy" style="background: transparent; border: 1px solid rgba(255, 255, 255, 0.3); color: #e2e8f0; padding: 0.45rem 0.65rem; min-height: 40px; display: inline-flex; align-items: center; border-radius: 6px; font-size: 0.75rem; font-weight: 500; text-decoration: none;">
+          Policy
+        </a>
+        <button type="button" onclick="acceptCookieConsent('essential')" style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; padding: 0.45rem 0.65rem; min-height: 40px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+          Essential
+        </button>
+        <button type="button" onclick="acceptCookieConsent('all')" style="background: #2563eb; border: none; color: #fff; padding: 0.45rem 0.85rem; min-height: 40px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
+          Accept
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function initCookieConsent() {
+      try {
+        const consent = localStorage.getItem('ffran_cookie_consent');
+        const banner = document.getElementById('cookieConsentBanner');
+        if (!consent && banner) {
+          banner.style.display = 'block';
+        }
+      } catch (e) {
+        console.error('Cookie consent init error:', e);
+      }
+    }
+
+    function acceptCookieConsent(type) {
+      try {
+        localStorage.setItem('ffran_cookie_consent', type || 'all');
+        const banner = document.getElementById('cookieConsentBanner');
+        if (banner) banner.style.display = 'none';
+      } catch (e) {
+        console.error('Error saving cookie consent:', e);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initCookieConsent);
+  </script>
+</body>
+</html>

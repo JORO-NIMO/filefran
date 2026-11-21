@@ -1,0 +1,19 @@
+{
+  "name": "filefran-mcp",
+  "version": "1.0.0",
+  "description": "Official Model Context Protocol (MCP) server for FileFran - Secure, compressed multimodal media storage and AI extraction.",
+  "main": "index.js",
+  "bin": {
+    "filefran-mcp": "./index.js"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.6.1",
+    "mime-types": "^2.1.35",
+    "zod": "^4.6.7"
+  }
+}

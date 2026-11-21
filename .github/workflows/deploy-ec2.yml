@@ -1,0 +1,118 @@
+name: Deploy FileFran to EC2
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: filefran-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, publish and deploy
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run integration tests
+        env:
+          NODE_ENV: test
+          DB_PATH: ${{ runner.temp }}/filefran-deploy-ci.sqlite
+          LOCAL_STORAGE_PATH: ${{ runner.temp }}/filefran-deploy-ci-storage
+          ADMIN_EMAIL: admin@safespaceshub.com
+          JWT_SECRET: ci-only-not-a-production-secret-0123456789
+          USE_S3_LOCAL_FALLBACK: "true"
+        run: npm test
+
+      - name: Configure AWS credentials (GitHub OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Verify AWS account
+        env:
+          EXPECTED_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+        run: |
+          ACTUAL_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+          test -n "$EXPECTED_ACCOUNT_ID"
+          if [ "$ACTUAL_ACCOUNT_ID" != "$EXPECTED_ACCOUNT_ID" ]; then
+            echo "OIDC role resolved to unexpected AWS account." >&2
+            exit 1
+          fi
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push immutable image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -n "$REGISTRY"
+          test -n "$REPOSITORY"
+          IMAGE="$REGISTRY/$REPOSITORY:$IMAGE_TAG"
+          if aws ecr describe-images --repository-name "$REPOSITORY" --image-ids imageTag="$IMAGE_TAG" --region us-east-1 >/dev/null 2>&1; then
+            echo "Immutable image $IMAGE already exists in ECR; reusing existing artifact."
+          else
+            docker build --pull -t "$IMAGE" .
+            docker push "$IMAGE"
+          fi
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Deploy through AWS Systems Manager
+        env:
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          IMAGE: ${{ env.IMAGE }}
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          set -euo pipefail
+          test -n "$EC2_INSTANCE_ID"
+          test -n "$IMAGE"
+          test -f deploy/deploy-ec2.sh
+
+          SCRIPT_B64="$(base64 -w0 deploy/deploy-ec2.sh)"
+          COMPOSE_B64="$(base64 -w0 docker-compose.yml)"
+          COMMAND="test -d /opt/imageinfra && cp -p /opt/imageinfra/docker-compose.yml /opt/imageinfra/docker-compose.yml.before-ci-cd 2>/dev/null || true; printf '%s' '$COMPOSE_B64' | base64 -d > /opt/imageinfra/docker-compose.yml && printf '%s' '$SCRIPT_B64' | base64 -d > /tmp/filefran-deploy.sh && chmod 700 /tmp/filefran-deploy.sh && /tmp/filefran-deploy.sh '$IMAGE' '$REGISTRY' 'us-east-1'"
+
+          PARAMETERS="$(jq -n --arg command "$COMMAND" '{commands: [$command]}')"
+          COMMAND_ID="$(aws ssm send-command             --instance-ids "$EC2_INSTANCE_ID"             --document-name AWS-RunShellScript             --comment "Deploy FileFran ${{ github.sha }}"             --parameters "$PARAMETERS"             --query 'Command.CommandId'             --output text)"
+
+          echo "SSM command: $COMMAND_ID"
+          for attempt in $(seq 1 60); do
+            STATUS="$(aws ssm get-command-invocation               --command-id "$COMMAND_ID"               --instance-id "$EC2_INSTANCE_ID"               --query 'Status' --output text 2>/dev/null || true)"
+            case "$STATUS" in
+              Success)
+                aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$EC2_INSTANCE_ID" --query '{Status:Status,Output:StandardOutputContent}' --output json
+                exit 0
+                ;;
+              Failed|TimedOut|Cancelled|Cancelling)
+                aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$EC2_INSTANCE_ID" --output json
+                exit 1
+                ;;
+              *)
+                sleep 10
+                ;;
+            esac
+          done
+          echo "Timed out waiting for EC2 deployment command."
+          exit 1

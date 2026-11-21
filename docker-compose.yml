@@ -1,0 +1,37 @@
+services:
+  filefran:
+    build: .
+    image: ${FILEFRAN_IMAGE:-filefran:latest}
+    container_name: filefran-service
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - APP_URL=https://filefran.safespaceshub.com
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET must be set}
+      - ADMIN_MASTER_KEY=${ADMIN_MASTER_KEY:-}
+      - ALLOW_ANY_PUBLIC_HOST=${ALLOW_ANY_PUBLIC_HOST:-false}
+      - AWS_REGION=us-east-1
+      - AWS_S3_BUCKET=${AWS_S3_BUCKET:-filefran-safespaceshub-storage}
+      - AWS_USE_INSTANCE_ROLE=${AWS_USE_INSTANCE_ROLE:-false}
+      - USE_S3_LOCAL_FALLBACK=${USE_S3_LOCAL_FALLBACK:-true}
+      - WHOP_API_KEY=${WHOP_API_KEY:-}
+      - WHOP_WEBHOOK_SECRET=${WHOP_WEBHOOK_SECRET:-}
+      - WHOP_CHECKOUT_URL=https://whop.com/safespaceshub/filefran
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-}
+      - SMTP_SECURE=${SMTP_SECURE:-}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - EMAIL_FROM=${EMAIL_FROM:-}
+      - EMAIL_REPLY_TO=${EMAIL_REPLY_TO:-}
+    volumes:
+      - filefran_data:/app/data
+      - ./.env:/app/.env:ro
+
+volumes:
+  filefran_data:

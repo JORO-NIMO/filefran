@@ -1,0 +1,40 @@
+{
+  "name": "filefran",
+  "version": "1.0.0",
+  "description": "FileFran - High-performance Cloudinary alternative for images, PDFs, and documents, backed by AWS S3, Whop billing, and custom tiered credit quotas.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node tests/test_runner.js",
+    "admin": "node bin/filefran-admin.js"
+  },
+  "bin": {
+    "filefran-admin": "./bin/filefran-admin.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
+    "@aws-sdk/s3-request-presigner": "^3.750.0",
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "adm-zip": "^0.6.1",
+    "axios": "^1.21.0",
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.8.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "fluent-ffmpeg": "^2.1.3",
+    "googleapis": "^188.0.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mime-types": "^2.1.35",
+    "multer": "^2.0.0",
+    "nodemailer": "^10.2.1",
+    "pdf-lib": "^1.17.1",
+    "pdf-parse": "^1.1.1",
+    "sharp": "^0.35.5",
+    "uuid": "^11.1.0"
+  }
+}

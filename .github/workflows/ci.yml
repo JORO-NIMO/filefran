@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'ci-cd/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: filefran-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test FileFran
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run integration test suite
+        env:
+          NODE_ENV: test
+          DB_PATH: ${{ runner.temp }}/filefran-ci.sqlite
+          LOCAL_STORAGE_PATH: ${{ runner.temp }}/filefran-ci-storage
+          ADMIN_EMAIL: admin@safespaceshub.com
+          JWT_SECRET: ci-only-not-a-production-secret-0123456789
+          USE_S3_LOCAL_FALLBACK: "true"
+        run: npm test
+      - name: Validate Docker Compose configuration
+        env:
+          JWT_SECRET: ci-only-not-a-production-secret-0123456789
+        run: docker compose -f docker-compose.yml config -q
+      - name: Validate Docker image build
+        run: |
+          docker build -t filefran:ci-${{ github.sha }} .
+          docker run --rm -e NODE_ENV=test -e DB_PATH=/tmp/smoke.sqlite -e JWT_SECRET=ci-only-not-a-production-secret-0123456789 filefran:ci-${{ github.sha }} node -e "require('./src/server'); console.log('Alpine container native addon smoke test passed');"
