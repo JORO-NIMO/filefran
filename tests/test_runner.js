@@ -6,6 +6,7 @@ const db = require('../src/db');
 const creditService = require('../src/services/credit');
 const transformService = require('../src/services/transform');
 const config = require('../src/config');
+const security = require('../src/services/security');
 
 let server;
 const PORT = 4321;
@@ -90,8 +91,11 @@ async function runTests() {
 
     // 5. Cloudinary-Style Transformation URL
     console.log('[Test 5] Dynamic Cloudinary-style image delivery & transformation');
-    const transformUrl = `${BASE_URL}/view/${uploadedFileId}/w_50,h_50,c_fill,f_webp`;
-    const transformRes = await fetch(transformUrl);
+    const anonymousRes = await fetch(`${BASE_URL}/view/${uploadedFileId}`);
+    assert.strictEqual(anonymousRes.status, 403, 'A file ID must not grant anonymous access');
+    const signedDelivery = security.createSignedDeliveryUrl(uploadedFileId, 300, 'w_50,h_50,c_fill,f_webp');
+    const transformRes = await fetch(signedDelivery.url);
+    assert.match(transformRes.headers.get('cache-control') || '', /private, no-store/);
     assert.strictEqual(transformRes.status, 200);
     assert.strictEqual(transformRes.headers.get('content-type'), 'image/webp');
     const transformedBuffer = Buffer.from(await transformRes.arrayBuffer());
