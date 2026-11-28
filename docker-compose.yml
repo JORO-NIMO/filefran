@@ -15,8 +15,8 @@ services:
       - ALLOW_ANY_PUBLIC_HOST=${ALLOW_ANY_PUBLIC_HOST:-false}
       - AWS_REGION=us-east-1
       - AWS_S3_BUCKET=${AWS_S3_BUCKET:-filefran-safespaceshub-storage}
-      - AWS_USE_INSTANCE_ROLE=${AWS_USE_INSTANCE_ROLE:-false}
-      - USE_S3_LOCAL_FALLBACK=${USE_S3_LOCAL_FALLBACK:-true}
+      - AWS_USE_INSTANCE_ROLE=${AWS_USE_INSTANCE_ROLE:-true}
+      - USE_S3_LOCAL_FALLBACK=${USE_S3_LOCAL_FALLBACK:-false}
       - WHOP_API_KEY=${WHOP_API_KEY:-}
       - WHOP_WEBHOOK_SECRET=${WHOP_WEBHOOK_SECRET:-}
       - WHOP_CHECKOUT_URL=https://whop.com/safespaceshub/filefran
