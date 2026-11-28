@@ -91,6 +91,9 @@ async function runTests() {
 
     // 5. Cloudinary-Style Transformation URL
     console.log('[Test 5] Dynamic Cloudinary-style image delivery & transformation');
+    const ownerDelivery = await fetch(`${BASE_URL}/view/${uploadedFileId}`, { headers: { Authorization: `Bearer ${devApiKey}` } });
+    assert.strictEqual(ownerDelivery.status, 200, 'The owner must retain direct delivery access');
+    assert.match(ownerDelivery.headers.get('cache-control') || '', /private, no-store/);
     const anonymousRes = await fetch(`${BASE_URL}/view/${uploadedFileId}`);
     assert.strictEqual(anonymousRes.status, 403, 'A file ID must not grant anonymous access');
     const signedDelivery = security.createSignedDeliveryUrl(uploadedFileId, 300, 'w_50,h_50,c_fill,f_webp');
