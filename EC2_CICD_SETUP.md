@@ -23,7 +23,7 @@ The instance must have:
 - Docker Engine and the Docker Compose plugin installed.
 - AWS CLI v2 installed and available as `aws` (the deployment script uses it to authenticate Docker to ECR).
 - The current FileFran Compose deployment in `/opt/imageinfra`.
-- A populated production `/opt/imageinfra/.env` with a strong unique `JWT_SECRET` and the existing application integration settings.
+- A populated production `/opt/imageinfra/.env` with a strong unique `JWT_SECRET`, explicit `ADMIN_EMAIL` and `ADMIN_PASSWORD`, `SUPER_ADMIN_EMAILS` for the intended superadmin, `AWS_USE_INSTANCE_ROLE=true`, and `USE_S3_LOCAL_FALLBACK=false`.
 - The SSM Agent installed and online in Systems Manager → Fleet Manager.
 - Outbound HTTPS access to AWS ECR and Systems Manager endpoints.
 
@@ -99,7 +99,7 @@ Create a GitHub Environment named **production**. In its deployment branch rules
 
 ## Prepare the EC2 host before enabling deployment
 
-Ensure the current app directory is `/opt/imageinfra`, the Compose file is updated from this branch, and `.env` exists. Keep the existing production values. Do not copy `.env` into GitHub.
+Ensure the current app directory is `/opt/imageinfra`, the Compose file is updated from this branch, and `.env` exists. Keep the existing production values and add the required explicit admin credentials. Set `AWS_USE_INSTANCE_ROLE=true` and `USE_S3_LOCAL_FALLBACK=false` for the EC2 instance role and S3-backed production storage. Do not copy `.env` into GitHub.
 
 For S3-backed storage, verify the instance role grants access to the bucket configured in the Compose file (`filefran-safespaceshub-storage`) or update the Compose bucket value to the actual production bucket. The instance role must have permission to that same bucket.
 
