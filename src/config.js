@@ -9,6 +9,19 @@ const envJwtSecret = process.env.JWT_SECRET;
 if (nodeEnv === 'production' && (!envJwtSecret || envJwtSecret.length < 32)) {
   throw new Error('FATAL: JWT_SECRET environment variable must be set (at least 32 characters) in production.');
 }
+if (nodeEnv === 'production' && (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD)) {
+  throw new Error('FATAL: ADMIN_EMAIL and ADMIN_PASSWORD must be explicitly configured in production; default admin credentials are disabled.');
+}
+const useLocalFallback = process.env.USE_S3_LOCAL_FALLBACK === undefined
+  ? nodeEnv !== 'production'
+  : process.env.USE_S3_LOCAL_FALLBACK === 'true';
+if (nodeEnv === 'production' && useLocalFallback) {
+  throw new Error('FATAL: local storage fallback is disabled in production. Configure S3-compatible object storage.');
+}
+if (nodeEnv === 'production' && process.env.AWS_USE_INSTANCE_ROLE !== 'true' &&
+    (!process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY)) {
+  throw new Error('FATAL: configure S3 credentials or AWS_USE_INSTANCE_ROLE=true in production.');
+}
 const resolvedJwtSecret = envJwtSecret || crypto.randomBytes(32).toString('hex');
 
 module.exports = {
@@ -19,10 +32,8 @@ module.exports = {
   dbPath: process.env.DB_PATH || path.join(__dirname, '..', 'data', 'filefran.sqlite'),
   localStoragePath: process.env.LOCAL_STORAGE_PATH || path.join(__dirname, '..', 'data', 'storage'),
 
-  // Super Admin Configuration: programmatic auto-elevation
-  superAdmins: [
-    'joronimo@safespaceshub.com'
-  ],
+  // Super-admin identities are provisioned only through deployment configuration.
+  superAdmins: (process.env.SUPER_ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean),
 
   // AWS S3 Configuration
   aws: {
@@ -32,7 +43,7 @@ module.exports = {
     bucketName: process.env.AWS_S3_BUCKET || 'filefran-safespaceshub-storage',
     endpoint: process.env.AWS_S3_ENDPOINT || undefined, // For MinIO/LocalStack if needed
     forcePathStyle: process.env.AWS_S3_FORCE_PATH_STYLE === 'true',
-    useLocalFallback: process.env.USE_S3_LOCAL_FALLBACK !== 'false', // If S3 creds are empty, safely stores locally
+    useLocalFallback,
   },
 
   // Whop Billing Configuration
